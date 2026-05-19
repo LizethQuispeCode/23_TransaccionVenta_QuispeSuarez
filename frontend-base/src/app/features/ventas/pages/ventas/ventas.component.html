@@ -1,0 +1,56 @@
+<section class="sales-shell">
+  <header class="hero-card">
+    <div class="hero-copy">
+      <span class="eyebrow">Feature ventas</span>
+      <h1>Transacción de venta con cálculo automático</h1>
+      <p>
+        Registra ventas con clientes, productos, validación de stock, subtotales y total general en tiempo real.
+      </p>
+    </div>
+
+    <div class="hero-actions">
+      <a routerLink="nuevo" routerLinkActive="active">Registrar venta</a>
+      <a routerLink="lista" routerLinkActive="active">Listado de ventas</a>
+    </div>
+  </header>
+
+  <section class="summary-grid" *ngIf="!loading; else loadingTemplate">
+    <article class="summary-card accent-blue">
+      <span>Ventas registradas</span>
+      <strong>{{ resumen.salesCount }}</strong>
+    </article>
+
+    <article class="summary-card accent-teal">
+      <span>Ingresos acumulados</span>
+      <strong>{{ resumen.totalRevenue | currency:'USD':'symbol':'1.2-2' }}</strong>
+    </article>
+
+    <article class="summary-card accent-amber">
+      <span>Productos vendidos</span>
+      <strong>{{ resumen.productsSold }}</strong>
+    </article>
+
+    <article class="summary-card accent-slate">
+      <span>Ticket promedio</span>
+      <strong>{{ resumen.averageTicket | currency:'USD':'symbol':'1.2-2' }}</strong>
+    </article>
+  </section>
+
+  <section class="alert alert-error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </section>
+
+  <nav class="page-tabs">
+    <a routerLink="nuevo" routerLinkActive="active">Nueva venta</a>
+    <a routerLink="lista" routerLinkActive="active">Ventas registradas</a>
+  </nav>
+
+  <router-outlet></router-outlet>
+</section>
+
+<ng-template #loadingTemplate>
+  <div class="loading-card">
+    <div class="spinner"></div>
+    <p>Cargando resumen de ventas...</p>
+  </div>
+</ng-template>

@@ -1,0 +1,218 @@
+.sales-shell {
+  min-height: calc(100vh - 140px);
+  padding: 32px clamp(16px, 3vw, 36px) 56px;
+  background:
+    radial-gradient(circle at top left, rgba(14, 165, 233, 0.14), transparent 28%),
+    radial-gradient(circle at top right, rgba(251, 191, 36, 0.16), transparent 26%),
+    linear-gradient(180deg, #f8fbff 0%, #eef6fb 100%);
+}
+
+.hero-card,
+.summary-card,
+.page-tabs,
+.loading-card,
+.alert {
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 22px 44px rgba(15, 23, 42, 0.08);
+}
+
+.hero-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: center;
+  padding: 28px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #0f172a 0%, #0f766e 60%, #1d4ed8 100%);
+  color: #ffffff;
+  margin-bottom: 22px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.hero-copy h1 {
+  margin: 0 0 12px;
+  font-size: clamp(2rem, 3vw, 3.3rem);
+  line-height: 1.05;
+}
+
+.hero-copy p {
+  margin: 0;
+  max-width: 760px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.hero-actions {
+  display: grid;
+  gap: 12px;
+  min-width: 240px;
+}
+
+.hero-actions a,
+.page-tabs a {
+  text-decoration: none;
+  font-weight: 700;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.hero-actions a {
+  padding: 14px 18px;
+  border-radius: 16px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.hero-actions a.active,
+.hero-actions a:hover {
+  background: #ffffff;
+  color: #0f172a;
+  transform: translateY(-1px);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.summary-card {
+  border-radius: 22px;
+  padding: 22px;
+  background: #ffffff;
+  display: grid;
+  gap: 10px;
+  min-height: 120px;
+}
+
+.summary-card span {
+  color: #475569;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.summary-card strong {
+  color: #0f172a;
+  font-size: clamp(1.5rem, 2vw, 2.2rem);
+  line-height: 1;
+}
+
+.accent-blue {
+  border-top: 5px solid #1d4ed8;
+}
+
+.accent-teal {
+  border-top: 5px solid #0f766e;
+}
+
+.accent-amber {
+  border-top: 5px solid #d97706;
+}
+
+.accent-slate {
+  border-top: 5px solid #334155;
+}
+
+.page-tabs {
+  display: inline-flex;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(10px);
+  margin-bottom: 24px;
+}
+
+.page-tabs a {
+  color: #0f172a;
+  padding: 12px 18px;
+  border-radius: 14px;
+}
+
+.page-tabs a.active,
+.page-tabs a:hover {
+  color: #ffffff;
+  background: linear-gradient(135deg, #0f766e 0%, #1d4ed8 100%);
+  box-shadow: 0 16px 24px rgba(29, 78, 216, 0.2);
+}
+
+.loading-card {
+  padding: 42px 24px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.82);
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+.spinner {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 4px solid rgba(15, 23, 42, 0.12);
+  border-top-color: #0f766e;
+  animation: spin 0.9s linear infinite;
+}
+
+.alert {
+  padding: 16px 18px;
+  border-radius: 16px;
+  margin-bottom: 18px;
+  font-weight: 600;
+}
+
+.alert-error {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 1100px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-actions {
+    min-width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .sales-shell {
+    padding-inline: 14px;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-actions,
+  .page-tabs {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+}

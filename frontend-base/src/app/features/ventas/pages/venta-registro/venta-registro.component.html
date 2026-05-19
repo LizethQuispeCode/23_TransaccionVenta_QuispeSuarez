@@ -1,0 +1,142 @@
+<section class="sales-page">
+  <header class="page-header">
+    <div>
+      <span class="page-tag">Registro de venta</span>
+      <h2>Crear una transacción completa</h2>
+      <p>
+        Selecciona un cliente, agrega uno o más productos, valida el stock y registra la venta consumiendo la API.
+      </p>
+    </div>
+
+    <div class="page-stats">
+      <article>
+        <span>Items activos</span>
+        <strong>{{ items.length }}</strong>
+      </article>
+      <article>
+        <span>Total general</span>
+        <strong>{{ totalGeneral | currency:'USD':'symbol':'1.2-2' }}</strong>
+      </article>
+    </div>
+  </header>
+
+  <section class="alert alert-info" *ngIf="loading">
+    Cargando clientes y productos...
+  </section>
+
+  <section class="alert alert-error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </section>
+
+  <section class="alert alert-success" *ngIf="successMessage">
+    {{ successMessage }}
+  </section>
+
+  <form [formGroup]="saleForm" (ngSubmit)="submitSale()" class="sale-layout">
+    <article class="panel form-panel">
+      <div class="grid-two">
+        <label>
+          Cliente *
+          <select formControlName="clientId">
+            <option [ngValue]="null">Seleccione un cliente</option>
+            <option *ngFor="let client of clientes" [ngValue]="client.id">
+              {{ client.name }} - {{ client.document }}
+            </option>
+          </select>
+          <small class="field-error" *ngIf="saleForm.get('clientId')?.invalid && (saleForm.get('clientId')?.touched || submitted)">
+            El cliente es obligatorio.
+          </small>
+        </label>
+
+        <label>
+          Fecha de venta *
+          <input type="date" formControlName="saleDate" />
+          <small class="field-error" *ngIf="saleForm.get('saleDate')?.invalid && (saleForm.get('saleDate')?.touched || submitted)">
+            La fecha es obligatoria.
+          </small>
+        </label>
+      </div>
+
+      <div class="table-toolbar">
+        <div>
+          <h3>Productos de la venta</h3>
+          <p>Agrega líneas dinámicas y calcula subtotal y total automáticamente.</p>
+        </div>
+
+        <button type="button" class="secondary-btn" (click)="addItem()">+ Agregar producto</button>
+      </div>
+
+      <div formArrayName="items" class="items-table">
+        <div class="table-head">
+          <span>Producto</span>
+          <span>Cantidad</span>
+          <span>Precio</span>
+          <span>Subtotal</span>
+          <span>Stock</span>
+          <span>Acciones</span>
+        </div>
+
+        <div class="table-row" *ngFor="let item of items.controls; let i = index" [formGroupName]="i">
+          <div class="cell product-cell">
+            <select formControlName="productId" (change)="onProductChange(i)">
+              <option [ngValue]="null">Seleccione</option>
+              <option *ngFor="let product of getProductOptions(i)" [ngValue]="product.id">
+                {{ product.name }} - {{ product.category }}
+              </option>
+            </select>
+            <small class="field-error" *ngIf="hasItemError(i, 'productId')">Seleccione un producto.</small>
+          </div>
+
+          <div class="cell">
+            <input type="number" formControlName="quantity" min="1" (input)="onQuantityChange(i)" />
+            <small class="field-error" *ngIf="hasItemError(i, 'quantity')">
+              La cantidad debe ser mayor a cero y no puede superar el stock disponible.
+            </small>
+          </div>
+
+          <div class="cell price-cell">
+            {{ (item.get('unitPrice')?.value || 0) | currency:'USD':'symbol':'1.2-2' }}
+          </div>
+
+          <div class="cell subtotal-cell">
+            {{ getSubtotal(i) | currency:'USD':'symbol':'1.2-2' }}
+          </div>
+
+          <div class="cell stock-cell">
+            {{ getProductStock(i) }}
+          </div>
+
+          <div class="cell actions-cell">
+            <button type="button" class="danger-btn" (click)="removeItem(i)">Eliminar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-summary">
+        <div class="summary-box">
+          <span>Subtotal calculado</span>
+          <strong>{{ totalGeneral | currency:'USD':'symbol':'1.2-2' }}</strong>
+        </div>
+
+        <button type="submit" class="save-btn" [disabled]="saleForm.invalid || saving">
+          {{ saving ? 'Registrando...' : 'Registrar venta' }}
+        </button>
+      </div>
+    </article>
+
+    <aside class="panel help-panel">
+      <h3>Validaciones activas</h3>
+      <ul>
+        <li>Campos obligatorios: cliente, fecha, producto y cantidad.</li>
+        <li>Cantidad mínima mayor a cero.</li>
+        <li>Tope máximo basado en el stock del producto.</li>
+        <li>La venta no se envía si el formulario está vacío o inválido.</li>
+      </ul>
+
+      <div class="info-box">
+        <span>JSON enviado al backend</span>
+        <pre>{{ salePreviewJson }}</pre>
+      </div>
+    </aside>
+  </form>
+</section>

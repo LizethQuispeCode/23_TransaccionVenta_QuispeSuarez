@@ -1,0 +1,147 @@
+<section class="page-shell">
+  <header class="hero-card">
+    <p class="eyebrow">Arquitectura feature-based · Reactive Forms</p>
+    <h2>Gestión de estudiantes</h2>
+    <p class="hero-copy">
+      Registra, edita y elimina estudiantes con validaciones avanzadas, retroalimentación visual y una tabla responsive.
+    </p>
+    <div class="hero-badges">
+      <span [class.active]="estudianteForm.touched">touched: {{ estudianteForm.touched }}</span>
+      <span [class.active]="estudianteForm.dirty">dirty: {{ estudianteForm.dirty }}</span>
+      <span [class.active]="estudianteForm.pristine">pristine: {{ estudianteForm.pristine }}</span>
+      <span [class.success]="estudianteForm.valid">valid: {{ estudianteForm.valid }}</span>
+      <span [class.danger]="estudianteForm.invalid">invalid: {{ estudianteForm.invalid }}</span>
+    </div>
+  </header>
+
+  <div class="layout-grid">
+    <section class="card form-card">
+      <div class="card-header">
+        <div>
+          <p class="section-kicker">Formulario</p>
+          <h3>{{ editando ? 'Editar estudiante' : 'Registrar estudiante' }}</h3>
+        </div>
+        <span class="status-pill" [class.status-valid]="estudianteForm.valid" [class.status-invalid]="estudianteForm.invalid">
+          {{ formEstado }}
+        </span>
+      </div>
+
+      <form [formGroup]="estudianteForm" (ngSubmit)="guardarEstudiante()" novalidate>
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" type="text" formControlName="nombre" placeholder="Ingrese nombre" [ngClass]="obtenerClaseCampo('nombre')" />
+            <small class="field-hint" *ngIf="!campoInvalido('nombre')">Mínimo 3 caracteres</small>
+            <small class="field-error" *ngIf="campoInvalido('nombre')">{{ obtenerMensajeError('nombre') }}</small>
+          </div>
+
+          <div class="field-group">
+            <label for="apellido">Apellido</label>
+            <input id="apellido" type="text" formControlName="apellido" placeholder="Ingrese apellido" [ngClass]="obtenerClaseCampo('apellido')" />
+            <small class="field-hint" *ngIf="!campoInvalido('apellido')">Campo obligatorio</small>
+            <small class="field-error" *ngIf="campoInvalido('apellido')">{{ obtenerMensajeError('apellido') }}</small>
+          </div>
+
+          <div class="field-group field-wide">
+            <label for="correo">Correo</label>
+            <input id="correo" type="email" formControlName="correo" placeholder="Ingrese correo" [ngClass]="obtenerClaseCampo('correo')" />
+            <small class="field-hint" *ngIf="!campoInvalido('correo')">Debe tener formato de correo válido</small>
+            <small class="field-error" *ngIf="campoInvalido('correo')">{{ obtenerMensajeError('correo') }}</small>
+          </div>
+
+          <div class="field-group">
+            <label for="telefono">Teléfono</label>
+            <input id="telefono" type="text" formControlName="telefono" placeholder="Solo 9 dígitos" [ngClass]="obtenerClaseCampo('telefono')" maxlength="9" />
+            <small class="field-hint" *ngIf="!campoInvalido('telefono')">Solo números y 9 dígitos</small>
+            <small class="field-error" *ngIf="campoInvalido('telefono')">{{ obtenerMensajeError('telefono') }}</small>
+          </div>
+
+          <div class="field-group">
+            <label for="edad">Edad</label>
+            <input id="edad" type="number" formControlName="edad" placeholder="Ingrese edad" min="15" max="100" [ngClass]="obtenerClaseCampo('edad')" />
+            <small class="field-hint" *ngIf="!campoInvalido('edad')">Rango permitido: 15 a 100</small>
+            <small class="field-error" *ngIf="campoInvalido('edad')">{{ obtenerMensajeError('edad') }}</small>
+          </div>
+
+          <div class="field-group">
+            <label for="carrera">Carrera</label>
+            <select id="carrera" formControlName="carrera" [ngClass]="obtenerClaseCampo('carrera')">
+              <option value="">Seleccione una carrera</option>
+              <option *ngFor="let carrera of carreras" [value]="carrera">{{ carrera }}</option>
+            </select>
+            <small class="field-hint" *ngIf="!campoInvalido('carrera')">Campo obligatorio</small>
+            <small class="field-error" *ngIf="campoInvalido('carrera')">{{ obtenerMensajeError('carrera') }}</small>
+          </div>
+
+          <div class="field-group">
+            <label for="codigo">Código</label>
+            <input id="codigo" type="text" formControlName="codigo" placeholder="Ingrese código" [ngClass]="obtenerClaseCampo('codigo')" />
+            <small class="field-hint" *ngIf="!campoInvalido('codigo')">Mínimo 5 caracteres</small>
+            <small class="field-error" *ngIf="campoInvalido('codigo')">{{ obtenerMensajeError('codigo') }}</small>
+          </div>
+
+          <div class="field-group field-wide">
+            <label for="direccion">Dirección</label>
+            <textarea id="direccion" rows="4" formControlName="direccion" placeholder="Ingrese dirección" [ngClass]="obtenerClaseCampo('direccion')"></textarea>
+            <small class="field-hint" *ngIf="!campoInvalido('direccion')">Mínimo 10 caracteres</small>
+            <small class="field-error" *ngIf="campoInvalido('direccion')">{{ obtenerMensajeError('direccion') }}</small>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" *ngIf="editando" (click)="cancelarEdicion()">Cancelar</button>
+          <button type="submit" class="btn-primary" [disabled]="estudianteForm.invalid">
+            {{ editando ? 'Actualizar estudiante' : 'Guardar estudiante' }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card table-card">
+      <div class="card-header">
+        <div>
+          <p class="section-kicker">Listado</p>
+          <h3>Estudiantes registrados</h3>
+        </div>
+        <span class="count-pill">{{ estudiantes.length }} registros</span>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre completo</th>
+              <th>Correo</th>
+              <th>Teléfono</th>
+              <th>Carrera</th>
+              <th>Edad</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let estudiante of estudiantes">
+              <td>
+                <strong>{{ estudiante.nombre }} {{ estudiante.apellido }}</strong>
+                <span>{{ estudiante.codigo }}</span>
+              </td>
+              <td>{{ estudiante.correo }}</td>
+              <td>{{ estudiante.telefono }}</td>
+              <td>{{ estudiante.carrera }}</td>
+              <td>{{ estudiante.edad }} años</td>
+              <td class="actions-cell">
+                <button type="button" class="btn-text btn-edit" (click)="editarEstudiante(estudiante)">Editar</button>
+                <button type="button" class="btn-text btn-delete" (click)="eliminarEstudiante(estudiante)">Eliminar</button>
+              </td>
+            </tr>
+
+            <tr *ngIf="estudiantes.length === 0">
+              <td colspan="6" class="empty-state">
+                Aún no hay estudiantes registrados.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</section>

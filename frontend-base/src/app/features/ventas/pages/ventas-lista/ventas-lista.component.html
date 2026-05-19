@@ -1,0 +1,80 @@
+<section class="history-page">
+  <header class="history-header">
+    <div>
+      <span class="page-tag">Historial</span>
+      <h2>Ventas registradas</h2>
+      <p>Consulta cliente, fecha, total y cantidad de productos. Puedes buscar y ordenar el listado.</p>
+    </div>
+
+    <a routerLink="../nuevo" class="new-sale-link">+ Nueva venta</a>
+  </header>
+
+  <section class="filters-card">
+    <label>
+      Buscar
+      <input type="text" placeholder="Cliente, fecha, total o cantidad" [(ngModel)]="searchTerm" />
+    </label>
+
+    <label>
+      Ordenar por
+      <select [(ngModel)]="sortBy">
+        <option value="date-desc">Fecha más reciente</option>
+        <option value="date-asc">Fecha más antigua</option>
+        <option value="total-desc">Total mayor</option>
+        <option value="total-asc">Total menor</option>
+        <option value="client-asc">Cliente A-Z</option>
+      </select>
+    </label>
+
+    <button type="button" class="refresh-btn" (click)="loadSales()">Actualizar</button>
+  </section>
+
+  <section class="alert alert-error" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </section>
+
+  <section class="loading-card" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Cargando ventas registradas...</p>
+  </section>
+
+  <section class="table-card" *ngIf="!loading">
+    <div class="table-meta">
+      <span>Registros visibles: {{ filteredSales.length }}</span>
+      <span>Total ventas almacenadas: {{ ventas.length }}</span>
+    </div>
+
+    <div class="table-wrap" *ngIf="filteredSales.length > 0; else emptyState">
+      <table>
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Fecha</th>
+            <th>Total</th>
+            <th>Cantidad de productos</th>
+            <th>ID</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let sale of filteredSales; trackBy: trackBySaleId">
+            <td>
+              <strong>{{ sale.clientName }}</strong>
+              <small>Venta creada el {{ sale.createdAt | date:'medium' }}</small>
+            </td>
+            <td>{{ sale.saleDate | date:'longDate' }}</td>
+            <td>{{ sale.total | currency:'USD':'symbol':'1.2-2' }}</td>
+            <td>{{ sale.productCount }}</td>
+            <td>#{{ sale.id }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <ng-template #emptyState>
+    <div class="empty-state">
+      <h3>No hay resultados para mostrar</h3>
+      <p>Ajusta el buscador o registra una nueva venta para poblar el historial.</p>
+    </div>
+  </ng-template>
+</section>
